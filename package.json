@@ -1,0 +1,14 @@
+{
+  "name": "curriculum-review-desk",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {"node":"22.23.4"},
+  "scripts": {
+    "start": "node server/start.js",
+    "test": "node --test tests/*.test.js",
+    "build": "node performance/build.js",
+    "acceptance": "node performance/acceptance.js"
+  },
+  "dependencies": {"playwright-core":"1.56.0","rollup":"3.29.5"}
+}

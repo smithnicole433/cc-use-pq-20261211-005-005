@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="./desk.css">
+  <script src="./desk.js" type="module"></script>
+  <title>培养方案论证台</title>
+</head>
+<body>
+<header class="banner"><div class="wrap">
+  <p>教务与教学资源</p>
+  <h1>培养方案论证台</h1>
+</div></header>
+<main class="wrap board">
+  <section class="directory" aria-labelledby="directory-title">
+    <div class="toolbar"><h2 id="directory-title">培养计划</h2><div class="actions"><button data-supply>生效供给</button><button data-new>新建候选</button></div></div>
+    <p class="muted" data-directory-status role="status"></p>
+    <ol data-plans></ol>
+    <div class="toolbar"><button data-first hidden>返回首页</button><button data-next hidden>下一页</button></div>
+  </section>
+  <section class="workspace" aria-label="方案工作区">
+    <div data-selection><p class="muted">选择方案，查看培养和资源条件。</p></div>
+    <div data-view></div>
+  </section>
+</main>
+</body>
+</html>
