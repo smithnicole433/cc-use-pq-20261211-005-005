@@ -34,7 +34,7 @@ function activityView(context) {
   const activityList = el('div');
   const notice = el('p', '', 'muted');
   let cursor;
-  const labels = { create: '登记候选', revise: '更新候选', sign: '签署审阅', publish: '发布' };
+  const labels = { create: '登记候选', revise: '更新候选', sign: '签署审阅', publish: '发布', relief: '协同疏解发布' };
   const more = button('读取候选操作', async () => {
     more.disabled = true;
     notice.textContent = '正在读取';

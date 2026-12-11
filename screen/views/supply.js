@@ -1,5 +1,12 @@
 import { button, chooser, el, labeled, listing } from '../elements.js';
 
+function budgetLine(row) {
+  if (row.notice) {
+    return ' · 减容上限 ' + row.notice.cap + 'h · 已用 ' + row.committed + 'h · 余量 ' + row.remaining + 'h';
+  }
+  return ' · 已用 ' + row.committed + 'h · 保留 ' + row.reserved + 'h · 余量 ' + row.remaining + 'h';
+}
+
 export async function render(context) {
   const pane = el('section', undefined, 'pane');
   const header = el('h2', '生效供给');
@@ -21,10 +28,16 @@ export async function render(context) {
     try {
       const data = await context.get('/api/portfolio/pool?' + query);
       if (turn !== version || chosen !== selection || !context.active()) return;
-      details.replaceChildren(el('h3', data.budget.title),
-        data.offerings.length ? listing(data.offerings.map(group => group.title + ' · ' + group.sections
-          + ' 个班 · ' + group.hours + 'h · ' + group.entries.map(item => item.program + ' ' + item.entrants + ' 人').join('、')))
-          : el('p', '此资源暂无已生效的开课占用', 'muted'));
+      const detailChildren = [el('h3', data.budget.title)];
+      if (data.budget.notice) {
+        detailChildren.push(el('p', '生效通告：压减后上限 ' + data.budget.notice.cap + 'h（原可用 '
+          + data.budget.notice.baselineAvailable + 'h）· 原因：' + data.budget.notice.reason,
+          data.budget.remaining < 0 ? 'problem' : 'muted'));
+      }
+      detailChildren.push(data.offerings.length ? listing(data.offerings.map(group => group.title + ' · ' + group.sections
+        + ' 个班 · ' + group.hours + 'h · ' + group.entries.map(item => item.program + ' ' + item.entrants + ' 人').join('、')))
+        : el('p', '此资源暂无已生效的开课占用', 'muted'));
+      details.replaceChildren(...detailChildren);
     } catch (error) {
       if (turn === version && chosen === selection && context.active()) {
         details.replaceChildren(el('p', error.message, 'problem'));
@@ -45,7 +58,7 @@ export async function render(context) {
       for (const row of data.budgets) {
         const item = el('li');
         item.append(button(row.title, () => pool(row)),
-          el('span', ' · 已用 ' + row.committed + 'h · 保留 ' + row.reserved + 'h · 余量 ' + row.remaining + 'h'));
+          el('span', budgetLine(row), row.remaining < 0 ? 'problem' : undefined));
         budgets.append(item);
       }
       programs.append(el('h3', '本学期生效方案'),

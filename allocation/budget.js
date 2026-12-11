@@ -56,12 +56,12 @@ function groupedOfferings(programs, catalog) {
      || left.entries[0].program.localeCompare(right.entries[0].program, 'en'));
 }
 
-function budgetKey(type, id, term) {
+export function cellKey(type, id, term) {
   return [type, id, term].join('/');
 }
 
-function recordUsage(rows, group, type, id, hours) {
-  const budget = rows.get(budgetKey(type, id, group.term));
+export function recordUsage(rows, group, type, id, hours) {
+  const budget = rows.get(cellKey(type, id, group.term));
   budget.hours += hours;
   budget.uses.push({
     course: group.course, sections: group.sections, hours,
@@ -69,24 +69,52 @@ function recordUsage(rows, group, type, id, hours) {
   });
 }
 
-export function resourceAudit(programs, catalog) {
+function noticeIndex(notices) {
+  const index = new Map();
+  for (const notice of notices ?? []) {
+    if (notice && notice.status !== 'released') index.set(cellKey(notice.type, notice.id, notice.term), notice);
+  }
+  return index;
+}
+
+export function resourceAudit(programs, catalog, notices = []) {
   const rooms = new Map(capacityCalendar().map(entry => [
-    budgetKey(entry.type, entry.id, entry.term), { ...entry, hours: 0, uses: [] }
+    cellKey(entry.type, entry.id, entry.term), { ...entry, hours: 0, uses: [] }
   ]));
+  const activeNotices = noticeIndex(notices);
   const offerings = groupedOfferings(programs, catalog);
   for (const group of offerings) {
     recordUsage(rooms, group, 'teacher', group.department, group.teachingHours);
     if (group.lab) recordUsage(rooms, group, 'lab', group.lab, group.labHours);
   }
-  const budgets = [...rooms.values()].map(row => ({
-    ...row,
-    available: row.limit - row.protectedHours,
-    remaining: row.limit - row.protectedHours - row.hours
-  }));
-  const overbooked = budgets.filter(row => row.remaining < 0).map(row => ({
-    code: 'CAPACITY', type: row.type, pool: row.id, term: row.term,
-    demand: row.hours, available: row.available, excess: -row.remaining
-  }));
+  const budgets = [...rooms.values()].map(row => {
+    const notice = activeNotices.get(cellKey(row.type, row.id, row.term));
+    const baselineAvailable = row.limit - row.protectedHours;
+    const available = notice ? notice.cap : baselineAvailable;
+    const budget = {
+      ...row,
+      available,
+      remaining: available - row.hours
+    };
+    if (notice) {
+      budget.notice = {
+        key: cellKey(row.type, row.id, row.term),
+        cap: notice.cap,
+        reason: notice.reason,
+        revision: notice.revision ?? 1,
+        baselineAvailable
+      };
+    }
+    return budget;
+  });
+  const overbooked = budgets.filter(row => row.remaining < 0).map(row => {
+    const issue = {
+      code: 'CAPACITY', type: row.type, pool: row.id, term: row.term,
+      demand: row.hours, available: row.available, excess: -row.remaining
+    };
+    if (row.notice) issue.restricted = true;
+    return issue;
+  });
   return { offerings, budgets, overbooked, passed: overbooked.length === 0 };
 }
 

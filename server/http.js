@@ -65,6 +65,24 @@ async function api(store, req, res, url) {
     const outcome = store.execute(await receive(req));
     return sendJSON(res, outcome.replayed ? 200 : 201, outcome);
   }
+  if (url.pathname === '/api/notices') {
+    if (req.method === 'GET') return sendJSON(res, 200, store.noticeList());
+    if (req.method === 'POST') {
+      const outcome = store.noticeCommand(await receive(req));
+      return sendJSON(res, outcome.replayed ? 200 : 201, outcome);
+    }
+    throw new PlanError('METHOD', '请求方法不可用', 405);
+  }
+  if (url.pathname === '/api/relief') {
+    if (req.method === 'GET') {
+      return sendJSON(res, 200, store.reliefOverview(url.searchParams.get('noticeKey') ?? ''));
+    }
+    if (req.method === 'POST') {
+      const outcome = store.reliefCommit(await receive(req));
+      return sendJSON(res, outcome.replayed ? 200 : 201, outcome);
+    }
+    throw new PlanError('METHOD', '请求方法不可用', 405);
+  }
   if (req.method !== 'GET') throw new PlanError('METHOD', '请求方法不可用', 405);
   if (url.pathname === '/api/portfolio') {
     return sendJSON(res, 200, store.publishedTerm(queryNumber(url.searchParams, 'term'),

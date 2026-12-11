@@ -1,6 +1,10 @@
 import { chooser, el, labeled, listing } from '../elements.js';
 
 function capacityLine(row) {
+  if (row.notice) {
+    return row.title + ' · 减容上限 ' + row.notice.cap + 'h · 已占 ' + row.hours
+      + 'h · 余量 ' + row.remaining + 'h';
+  }
   return row.title + ' · 已占 ' + row.hours + 'h · 保留 ' + row.protectedHours
     + 'h · 剩余 ' + row.remaining + 'h';
 }

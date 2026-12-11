@@ -11,6 +11,13 @@ export async function render(context) {
   const data = await context.get('review');
   const pane = el('section', undefined, 'pane');
   pane.append(el('h3', '签署发布'));
+  const trapped = (data.restricted ?? []).filter(item => item.beforeHours > 0 || item.grows);
+  if (trapped.length) {
+    pane.append(el('p', '本方案涉及生效中的减容/停用窗口（'
+      + trapped.map(item => item.key + '：发布版 ' + item.beforeHours + 'h → 候选 ' + item.draftHours + 'h').join('；')
+      + '）。若与其他已发布专业共陷同一赤字池，请使用顶部「减容通告」中的多专业疏解工作台，协同调整并原子签发新版。',
+      'problem'));
+  }
   for (const item of data.signatures) {
     const action = labels[item.key];
     const check = data[item.key];

@@ -163,6 +163,21 @@ document.querySelector('[data-supply]').addEventListener('click', async () => {
     if (turn === requestId) state(error.message, true);
   }
 });
+document.querySelector('[data-notices]').addEventListener('click', async () => {
+  const turn = ++requestId;
+  current = undefined;
+  markSelection();
+  selection.replaceChildren();
+  state('正在读取减容通告');
+  try {
+    const panel = await import('./views/notices.js');
+    if (turn !== requestId) return;
+    const content = await panel.render({ get, active: () => turn === requestId, refreshDirectory: () => loadDirectory() });
+    if (turn === requestId) view.replaceChildren(content);
+  } catch (error) {
+    if (turn === requestId) state(error.message, true);
+  }
+});
 next.addEventListener('click', () => loadDirectory(page.next));
 first.addEventListener('click', () => loadDirectory());
 
